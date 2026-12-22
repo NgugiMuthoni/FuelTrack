@@ -61,6 +61,7 @@ The remaining major release-confidence work is real-device testing, especially c
 - Save OCR-derived unit price metadata when available.
 - Record payment method as M-Pesa, cash, or bank card.
 - Edit litre, amount, and fuel category for recent transactions.
+- Edit the payment method for recent transactions.
 - Delete transactions with confirmation.
 - Show up to 20 recent transactions on the recording screen.
 - Validate positive litres and positive amounts before saving.
@@ -219,7 +220,8 @@ All app and widget test imports have been migrated to `package:material_ui/mater
 - Application ID: `com.fueltrack.fueltrack`
 - NDK version: `28.2.13676358`
 - Java and Kotlin JVM target: Java 17
-- Android Manifest camera permission: `android.permission.CAMERA`
+- Android Manifest permissions: `android.permission.CAMERA` and
+  `android.permission.WRITE_EXTERNAL_STORAGE` (limited to API 28 and below for exports)
 - Camera feature is optional (`android.hardware.camera.any`, not required)
 - Debug release signing currently uses the Android debug key
 - Gradle wrapper: 9.3.1
