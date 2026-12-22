@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/services/ocr_feedback_log.dart';
 import '../../../core/services/photo_storage.dart';
 import '../../../domain/services/dispenser_ocr_parser.dart';
+import '../../data/models/payment_method.dart';
 import '../../data/models/fuel_sale.dart';
 import '../fueltrack_provider.dart';
 import 'capture_dispenser_screen.dart';
@@ -21,6 +22,7 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
   final _litresController = TextEditingController();
   final _amountController = TextEditingController();
   int? _fuelTypeId;
+  PaymentMethod _paymentMethod = PaymentMethod.cash;
   int? _unitPriceCents;
   String? _photoPath;
   DateTime? _photoCapturedAt;
@@ -91,6 +93,7 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
         FuelSale(
           id: const Uuid().v4(),
           fuelTypeId: _fuelTypeId!,
+          paymentMethod: _paymentMethod,
           litresMilli: litresMilli,
           amountCents: amountCents,
           unitPrice: unitPriceCents,
@@ -120,6 +123,7 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
       _litresController.clear();
       _amountController.clear();
       _unitPriceCents = null;
+      _paymentMethod = PaymentMethod.cash;
       _photoPath = null;
       _photoCapturedAt = null;
       _capturedReading = null;
@@ -188,6 +192,7 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
       text: (sale.amountCents / 100).toStringAsFixed(2),
     );
     int fuelTypeId = sale.fuelTypeId;
+    var paymentMethod = sale.paymentMethod;
 
     final confirmed =
         await showDialog<bool>(
@@ -212,6 +217,26 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
                       onChanged: (value) {
                         if (value != null) {
                           setDialogState(() => fuelTypeId = value);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<PaymentMethod>(
+                      initialValue: paymentMethod,
+                      decoration: const InputDecoration(
+                        labelText: 'Means of payment',
+                      ),
+                      items: PaymentMethod.values
+                          .map(
+                            (method) => DropdownMenuItem(
+                              value: method,
+                              child: Text(method.label),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) {
+                        if (value != null) {
+                          setDialogState(() => paymentMethod = value);
                         }
                       },
                     ),
@@ -257,6 +282,7 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
       FuelSale(
         id: sale.id,
         fuelTypeId: fuelTypeId,
+        paymentMethod: paymentMethod,
         litresMilli: (litres * 1000).round(),
         amountCents: (amount * 100).round(),
         unitPrice: sale.unitPrice,
@@ -306,6 +332,25 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
             onChanged: (value) => setState(() => _fuelTypeId = value),
           ),
           const SizedBox(height: 12),
+          DropdownButtonFormField<PaymentMethod>(
+            initialValue: _paymentMethod,
+            decoration: const InputDecoration(
+              labelText: 'Means of payment',
+              border: OutlineInputBorder(),
+            ),
+            items: PaymentMethod.values
+                .map(
+                  (method) => DropdownMenuItem(
+                    value: method,
+                    child: Text(method.label),
+                  ),
+                )
+                .toList(),
+            onChanged: (value) {
+              if (value != null) setState(() => _paymentMethod = value);
+            },
+          ),
+          const SizedBox(height: 12),
           TextField(
             controller: _litresController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -342,7 +387,7 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
                   child: ListTile(
                     title: Text(sale.fuelTypeName ?? 'Fuel'),
                     subtitle: Text(
-                      '${(sale.litresMilli / 1000).toStringAsFixed(3)} litres',
+                      '${(sale.litresMilli / 1000).toStringAsFixed(3)} litres • ${sale.paymentMethod.label}',
                     ),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,

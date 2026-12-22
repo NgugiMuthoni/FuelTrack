@@ -21,10 +21,11 @@ As of 2026-12-22:
 
 - The application is implemented and has a debug APK available.
 - A recent `flutter analyze` completed with no issues.
-- `flutter test` completed with all 14 tests passing.
+- `flutter test` completed with all 19 tests passing.
 - A recent debug build completed successfully.
 - APK: `build/app/outputs/flutter-apk/app-debug.apk`
-- APK size from the latest build: 211,089,581 bytes (approximately 201.4 MB).
+- APK copy: `releases/FuelTrack-1.0.0+1-debug.apk`
+- APK size from the latest build: 216,822,779 bytes (approximately 206.7 MiB).
 
 The remaining major release-confidence work is real-device testing, especially camera/OCR accuracy on actual dispenser displays.
 
@@ -58,6 +59,7 @@ The remaining major release-confidence work is real-device testing, especially c
   - Optional dispenser photograph
 - Capture OCR values and prefill litres and amount.
 - Save OCR-derived unit price metadata when available.
+- Record payment method as M-Pesa, cash, or bank card.
 - Edit litre, amount, and fuel category for recent transactions.
 - Delete transactions with confirmation.
 - Show up to 20 recent transactions on the recording screen.
@@ -102,7 +104,7 @@ Recognition limitations that still need validation:
 
 Database location: app documents directory, `fueltrack.db`.
 
-The database is versioned and currently at version 1.
+The database is versioned and currently at version 2.
 
 `fuel_types`:
 
@@ -118,6 +120,7 @@ The database is versioned and currently at version 1.
 - `fuel_type_id INTEGER NOT NULL`, foreign key to `fuel_types.id`
 - `litres_milli INTEGER NOT NULL`, with a non-negative check
 - `amount_cents INTEGER NOT NULL`, with a non-negative check
+- `payment_method TEXT NOT NULL DEFAULT 'cash'`
 - `unit_price INTEGER`, nullable
 - `created_at TEXT NOT NULL`
 - `photo_path TEXT`, nullable
@@ -130,6 +133,9 @@ Indexes exist on sale `created_at` and `fuel_type_id`.
 Foreign keys are enabled with `PRAGMA foreign_keys = ON`.
 
 Future migrations should be implemented in `_upgradeDatabase` in `lib/data/database/app_database.dart`.
+
+The `app_settings` table stores the selected photo retention period. Version 2
+adds this table and the sale payment method; older sale rows migrate as cash.
 
 ### Integer Storage Rules
 
@@ -154,18 +160,25 @@ Do not replace integer storage with floating-point database values.
 - The photo archive lists sales that have a photo path.
 - InteractiveViewer opens available photos.
 - Missing or expired photos are marked unavailable and retain the sales record.
-- Photos older than seven days are deleted.
+- Photo retention is selectable as 1, 2, or 3 weeks, or 1 to 6 months (default: 1 week).
 - Cleanup is attempted on startup, app resume, and daily through WorkManager.
+- The archive can export an individual available image to the device's Pictures/FuelTrack folder.
+- A date-range PDF sales report can be generated from the dashboard and saved to Downloads/FuelTrack.
 - Core transactions remain usable if photo archiving or cleanup fails.
 
 ## Source Layout
 
 - `lib/main.dart` - app bootstrap, WorkManager setup, theme, Provider registration
+- `android/app/src/main/kotlin/com/fueltrack/fueltrack/MainActivity.kt` - Android MediaStore export implementation
 - `lib/core/services/photo_storage.dart` - private photo archive and retention cleanup
+- `lib/core/services/device_file_saver.dart` - Android device export channel for images and reports
+- `lib/core/services/sales_report_pdf.dart` - date-range PDF report generation
 - `lib/core/services/dispenser_image_preprocessor.dart` - temporary local crop, grayscale/contrast processing, and scaling
 - `lib/core/services/ocr_feedback_log.dart` - private correction records without image data
 - `lib/data/database/app_database.dart` - SQLite schema and migrations
 - `lib/data/models/fuel_sale.dart` - sale model and database conversion
+- `lib/data/models/payment_method.dart` - supported sale payment methods
+- `lib/data/models/photo_retention_period.dart` - supported photo retention options
 - `lib/data/models/fuel_type.dart` - fuel category model and database conversion
 - `lib/data/repositories/fuel_repository.dart` - database CRUD operations
 - `lib/domain/services/dispenser_ocr_parser.dart` - OCR number parsing and confidence logic
@@ -175,6 +188,7 @@ Do not replace integer storage with floating-point database values.
 - `lib/presentation/fueltrack_provider.dart` - app state and repository coordination
 - `lib/presentation/app_shell.dart` - navigation and lifecycle cleanup
 - `lib/presentation/dashboard/dashboard_screen.dart` - daily sales dashboard
+- `lib/presentation/reports/sales_report_screen.dart` - date-range report selection and export
 - `lib/presentation/record_sale/record_sale_screen.dart` - manual entry and OCR sale flow
 - `lib/presentation/record_sale/capture_dispenser_screen.dart` - camera and ML Kit capture
 - `lib/presentation/archive/photo_archive_screen.dart` - photo listing and preview
@@ -193,6 +207,7 @@ Key dependencies in `pubspec.yaml`:
 - `camera: ^0.11.0+2`
 - `google_mlkit_text_recognition: ^0.15.0`
 - `workmanager: ^0.7.0`
+- `pdf: ^3.14.0`
 - `uuid: ^4.5.0`
 
 The Dart SDK constraint is `^3.13.0`. The app currently uses Flutter 3.50.3 stable and Dart 3.14.3.
@@ -232,6 +247,8 @@ Current test files:
 - `test/dispenser_ocr_parser_test.dart` - decimal litres, comma decimals, grouped currency, guessed values, and inconsistent display values
 - `test/dispenser_recognition_test.dart` - crop estimation and optional mathematical validation
 - `test/fuel_sale_test.dart` - integer conversion and optional photo metadata round trips
+- `test/photo_retention_period_test.dart` - weekly and calendar-month expiration calculations
+- `test/sales_report_pdf_test.dart` - PDF report generation
 - `test/widget_test.dart` - basic Material app rendering
 
 Run from the project root:

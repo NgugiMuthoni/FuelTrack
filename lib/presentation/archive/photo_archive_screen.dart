@@ -2,13 +2,47 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:path/path.dart' as path;
 import 'package:provider/provider.dart';
 
+import '../../core/services/device_file_saver.dart';
+import '../../data/models/fuel_sale.dart';
 import '../fueltrack_provider.dart';
 
 /// Lists captured dispenser photos and marks missing or expired files unavailable.
 class PhotoArchiveScreen extends StatelessWidget {
   const PhotoArchiveScreen({super.key});
+
+  Future<void> _downloadPhoto(BuildContext context, FuelSale sale) async {
+    final photoPath = sale.photoPath;
+    if (photoPath == null) return;
+
+    try {
+      final extension = path.extension(photoPath).toLowerCase();
+      final mimeType = switch (extension) {
+        '.png' => 'image/png',
+        '.webp' => 'image/webp',
+        '.heic' => 'image/heic',
+        _ => 'image/jpeg',
+      };
+      await DeviceFileSaver().save(
+        bytes: await File(photoPath).readAsBytes(),
+        fileName: 'FuelTrack_${path.basename(photoPath)}',
+        mimeType: mimeType,
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Photo saved to Pictures/FuelTrack')),
+        );
+      }
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Could not save photo: $error')));
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +78,18 @@ class PhotoArchiveScreen extends StatelessWidget {
                   subtitle: Text(
                     '${sale.fuelTypeName ?? 'Fuel'} • ${(sale.litresMilli / 1000).toStringAsFixed(3)} litres • KES ${(sale.amountCents / 100).toStringAsFixed(2)}',
                   ),
-                  trailing: Text(available ? 'Available' : 'Unavailable'),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(available ? 'Available' : 'Unavailable'),
+                      if (available)
+                        IconButton(
+                          tooltip: 'Download photo',
+                          onPressed: () => _downloadPhoto(context, sale),
+                          icon: const Icon(Icons.download),
+                        ),
+                    ],
+                  ),
                   onTap: available
                       ? () => showDialog<void>(
                           context: context,

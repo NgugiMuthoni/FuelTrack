@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
+import '../../data/models/photo_retention_period.dart';
+
 /// Copies captured photos into private app storage and removes expired archives.
 class PhotoStorage {
   Future<String> archivePhoto(String sourcePath, DateTime capturedAt) async {
@@ -24,13 +26,15 @@ class PhotoStorage {
     return destination;
   }
 
-  Future<List<String>> cleanupExpiredPhotos({int retentionDays = 7}) async {
+  Future<List<String>> cleanupExpiredPhotos({
+    PhotoRetentionPeriod retention = PhotoRetentionPeriod.oneWeek,
+  }) async {
     final directory = await getApplicationDocumentsDirectory();
     final photoDirectory = Directory(path.join(directory.path, 'photos'));
     if (!await photoDirectory.exists()) return const [];
 
     final deletedPaths = <String>[];
-    final cutoff = DateTime.now().subtract(Duration(days: retentionDays));
+    final cutoff = retention.cutoffFrom(DateTime.now());
     await for (final entity in photoDirectory.list(
       recursive: true,
       followLinks: false,

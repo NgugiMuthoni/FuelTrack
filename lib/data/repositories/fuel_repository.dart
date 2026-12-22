@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 import '../database/app_database.dart';
 import '../models/fuel_sale.dart';
 import '../models/fuel_type.dart';
+import '../models/photo_retention_period.dart';
 
 /// Converts domain operations into SQLite queries and keeps database code out of widgets.
 class FuelRepository {
@@ -120,6 +121,53 @@ class FuelRepository {
     ''', whereArgs);
 
     return rows.map(FuelSale.fromMap).toList();
+  }
+
+  Future<List<FuelSale>> getSalesBetween({
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    if (end.isBefore(start)) {
+      throw ArgumentError('The report end date must not be before its start');
+    }
+
+    final db = await _database;
+    final startInclusive = DateTime(start.year, start.month, start.day).toUtc();
+    final endExclusive = DateTime(end.year, end.month, end.day + 1).toUtc();
+    final rows = await db.rawQuery(
+      '''
+      SELECT fuel_sales.*, fuel_types.name AS fuel_type_name
+      FROM fuel_sales
+      INNER JOIN fuel_types ON fuel_types.id = fuel_sales.fuel_type_id
+      WHERE fuel_sales.created_at >= ? AND fuel_sales.created_at < ?
+      ORDER BY fuel_sales.created_at DESC
+    ''',
+      [startInclusive.toIso8601String(), endExclusive.toIso8601String()],
+    );
+    return rows.map(FuelSale.fromMap).toList();
+  }
+
+  Future<PhotoRetentionPeriod> getPhotoRetentionPeriod() async {
+    final db = await _database;
+    final rows = await db.query(
+      'app_settings',
+      columns: ['setting_value'],
+      where: 'setting_key = ?',
+      whereArgs: const ['photo_retention_period'],
+      limit: 1,
+    );
+    if (rows.isEmpty) return PhotoRetentionPeriod.oneWeek;
+    return PhotoRetentionPeriod.fromStorage(
+      rows.single['setting_value'] as String,
+    );
+  }
+
+  Future<void> setPhotoRetentionPeriod(PhotoRetentionPeriod period) async {
+    final db = await _database;
+    await db.insert('app_settings', {
+      'setting_key': 'photo_retention_period',
+      'setting_value': period.name,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<int> markPhotoUnavailable(String saleId) async {

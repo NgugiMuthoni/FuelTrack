@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/models/fuel_sale.dart';
 import '../data/models/fuel_type.dart';
+import '../data/models/photo_retention_period.dart';
 import '../core/services/photo_storage.dart';
 import '../data/repositories/fuel_repository.dart';
 
@@ -17,6 +18,7 @@ class FuelTrackProvider extends ChangeNotifier {
 
   List<FuelType> fuelTypes = [];
   List<FuelSale> sales = [];
+  PhotoRetentionPeriod photoRetentionPeriod = PhotoRetentionPeriod.oneWeek;
   bool isLoading = false;
   String? errorMessage;
 
@@ -32,6 +34,7 @@ class FuelTrackProvider extends ChangeNotifier {
     try {
       fuelTypes = await _repository.getFuelTypes();
       sales = await _repository.getSales(date: date);
+      photoRetentionPeriod = await _repository.getPhotoRetentionPeriod();
     } catch (error) {
       errorMessage = error.toString();
     } finally {
@@ -65,11 +68,25 @@ class FuelTrackProvider extends ChangeNotifier {
     await refresh();
   }
 
+  Future<List<FuelSale>> getSalesBetween({
+    required DateTime start,
+    required DateTime end,
+  }) {
+    return _repository.getSalesBetween(start: start, end: end);
+  }
+
+  Future<void> updatePhotoRetentionPeriod(PhotoRetentionPeriod period) async {
+    await _repository.setPhotoRetentionPeriod(period);
+    photoRetentionPeriod = period;
+    notifyListeners();
+    await cleanupPhotos();
+  }
+
   Future<void> cleanupPhotos() async {
     // Refresh first so the provider and archive have current sale metadata.
     await refresh();
     final deletedPaths = await PhotoStorage().cleanupExpiredPhotos(
-      retentionDays: 7,
+      retention: photoRetentionPeriod,
     );
     for (final sale in sales) {
       if (!sale.photoAvailable) continue;

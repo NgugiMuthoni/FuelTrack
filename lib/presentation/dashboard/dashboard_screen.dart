@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../fueltrack_provider.dart';
+import '../reports/sales_report_screen.dart';
 
 /// Displays one day's totals and a fuel-category breakdown.
 class DashboardScreen extends StatefulWidget {
@@ -57,6 +58,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
       appBar: AppBar(
         title: const Text('Daily sales'),
         actions: [
+          IconButton(
+            tooltip: 'Generate sales report',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const SalesReportScreen(),
+              ),
+            ),
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+          ),
           IconButton(
             tooltip: 'Select date',
             onPressed: _pickDate,

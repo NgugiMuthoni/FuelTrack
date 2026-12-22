@@ -2,6 +2,8 @@ import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../models/photo_retention_period.dart';
+
 /// Owns the singleton SQLite connection and FuelTrack's versioned schema.
 class AppDatabase {
   AppDatabase._();
@@ -22,7 +24,7 @@ class AppDatabase {
     // Foreign keys preserve valid fuel-category relationships for every sale.
     return openDatabase(
       databasePath,
-      version: 1,
+      version: 2,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -48,6 +50,7 @@ class AppDatabase {
         fuel_type_id INTEGER NOT NULL,
         litres_milli INTEGER NOT NULL CHECK (litres_milli >= 0),
         amount_cents INTEGER NOT NULL CHECK (amount_cents >= 0),
+        payment_method TEXT NOT NULL DEFAULT 'cash',
         unit_price INTEGER,
         created_at TEXT NOT NULL,
         photo_path TEXT,
@@ -64,6 +67,7 @@ class AppDatabase {
     await db.execute(
       'CREATE INDEX idx_fuel_sales_fuel_type_id ON fuel_sales(fuel_type_id)',
     );
+    await _createSettingsTable(db);
 
     final now = DateTime.now().toUtc().toIso8601String();
     await db.insert('fuel_types', {
@@ -83,6 +87,24 @@ class AppDatabase {
     int oldVersion,
     int newVersion,
   ) async {
-    // Versioned migrations are added here before future schema changes.
+    if (oldVersion < 2) {
+      await db.execute(
+        "ALTER TABLE fuel_sales ADD COLUMN payment_method TEXT NOT NULL DEFAULT 'cash'",
+      );
+      await _createSettingsTable(db);
+    }
+  }
+
+  Future<void> _createSettingsTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE app_settings (
+        setting_key TEXT PRIMARY KEY,
+        setting_value TEXT NOT NULL
+      )
+    ''');
+    await db.insert('app_settings', {
+      'setting_key': 'photo_retention_period',
+      'setting_value': PhotoRetentionPeriod.oneWeek.name,
+    });
   }
 }

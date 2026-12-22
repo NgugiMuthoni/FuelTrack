@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fueltrack/data/models/fuel_sale.dart';
+import 'package:fueltrack/data/models/payment_method.dart';
 
 void main() {
   test('FuelSale preserves milli-litres and cents as integers', () {
@@ -34,5 +35,21 @@ void main() {
 
     expect(restored.photoAvailable, false);
     expect(restored.photoDeletedAt, isNotNull);
+  });
+
+  test('FuelSale stores payment method and defaults old records to cash', () {
+    final sale = FuelSale(
+      id: 'test-payment',
+      fuelTypeId: 1,
+      litresMilli: 1000,
+      amountCents: 10000,
+      paymentMethod: PaymentMethod.mpesa,
+      createdAt: DateTime.utc(2026, 12, 15),
+    );
+
+    expect(FuelSale.fromMap(sale.toMap()).paymentMethod, PaymentMethod.mpesa);
+
+    final legacyMap = sale.toMap()..remove('payment_method');
+    expect(FuelSale.fromMap(legacyMap).paymentMethod, PaymentMethod.cash);
   });
 }

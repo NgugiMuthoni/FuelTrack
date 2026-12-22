@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../data/models/photo_retention_period.dart';
 import '../fueltrack_provider.dart';
 
 /// Manages fuel categories and app-level settings shown to the operator.
@@ -38,6 +39,52 @@ class SettingsScreen extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(const SnackBar(content: Text('Fuel category added')));
+      }
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.toString())));
+      }
+    }
+  }
+
+  Future<void> _changePhotoRetention(
+    BuildContext context,
+    FuelTrackProvider provider,
+    PhotoRetentionPeriod? period,
+  ) async {
+    if (period == null || period == provider.photoRetentionPeriod) return;
+    if (period.index < provider.photoRetentionPeriod.index) {
+      final confirmed =
+          await showDialog<bool>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              title: const Text('Shorten photo retention?'),
+              content: Text(
+                'Photos older than ${period.label} will be deleted now.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                  child: const Text('Delete older photos'),
+                ),
+              ],
+            ),
+          ) ??
+          false;
+      if (!confirmed || !context.mounted) return;
+    }
+
+    try {
+      await provider.updatePhotoRetentionPeriod(period);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Photo retention set to ${period.label}')),
+        );
       }
     } catch (error) {
       if (context.mounted) {
@@ -111,10 +158,25 @@ class SettingsScreen extends StatelessWidget {
             title: Text('Currency'),
             subtitle: Text('Kenyan Shilling (KES)'),
           ),
-          const ListTile(
-            leading: Icon(Icons.photo_library_outlined),
-            title: Text('Photo retention'),
-            subtitle: Text('7 days'),
+          ListTile(
+            leading: const Icon(Icons.photo_library_outlined),
+            title: const Text('Photo retention'),
+            subtitle: const Text(
+              'Photos older than this are deleted automatically',
+            ),
+            trailing: DropdownButton<PhotoRetentionPeriod>(
+              value: provider.photoRetentionPeriod,
+              onChanged: (period) =>
+                  _changePhotoRetention(context, provider, period),
+              items: PhotoRetentionPeriod.values
+                  .map(
+                    (period) => DropdownMenuItem(
+                      value: period,
+                      child: Text(period.label),
+                    ),
+                  )
+                  .toList(),
+            ),
           ),
         ],
       ),

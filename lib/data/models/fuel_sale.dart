@@ -1,3 +1,5 @@
+import 'payment_method.dart';
+
 /// A recorded fuel transaction.
 /// Litres and currency stay in integer units: milli-litres and currency cents.
 class FuelSale {
@@ -7,6 +9,7 @@ class FuelSale {
     required this.litresMilli,
     required this.amountCents,
     required this.createdAt,
+    this.paymentMethod = PaymentMethod.cash,
     this.fuelTypeName,
     this.unitPrice,
     this.photoPath,
@@ -20,6 +23,7 @@ class FuelSale {
   final String? fuelTypeName;
   final int litresMilli;
   final int amountCents;
+  final PaymentMethod paymentMethod;
   final int? unitPrice;
   final DateTime createdAt;
   final String? photoPath;
@@ -34,6 +38,9 @@ class FuelSale {
       fuelTypeName: map['fuel_type_name'] as String?,
       litresMilli: map['litres_milli'] as int,
       amountCents: map['amount_cents'] as int,
+      paymentMethod: PaymentMethod.fromStorage(
+        map['payment_method'] as String? ?? PaymentMethod.cash.storageValue,
+      ),
       unitPrice: map['unit_price'] as int?,
       createdAt: DateTime.parse(map['created_at'] as String),
       photoPath: map['photo_path'] as String?,
@@ -53,6 +60,7 @@ class FuelSale {
       'fuel_type_id': fuelTypeId,
       'litres_milli': litresMilli,
       'amount_cents': amountCents,
+      'payment_method': paymentMethod.storageValue,
       'unit_price': unitPrice,
       'created_at': createdAt.toUtc().toIso8601String(),
       'photo_path': photoPath,
