@@ -44,3 +44,6 @@ app.*.map.json
 /android/app/release
 # Widget Preview related
 .widget_preview/
+
+# Local installable debug build; keep generated APKs out of source control.
+/FuelTrack.apk
