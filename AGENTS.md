@@ -317,6 +317,8 @@ Coding agents should keep parser changes covered by `test/dispenser_ocr_parser_t
 - Mark missing photos unavailable instead of deleting the sale.
 - Add focused tests for parser, model serialization, repository, or widget behavior when changing those areas.
 - Run analyze and tests before and after Android dependency or build configuration changes.
+- Update `README.md` for meaningful user-facing feature, workflow, setup, or requirement changes; update this guide when architecture, conventions, or agent-relevant project status changes.
+- Commit and push completed changes to the configured GitHub remote unless the user explicitly asks not to; inspect remote state first and never force-push as a routine operation.
 
 ## Recommended Next Work
 
@@ -337,6 +339,8 @@ Before handing off a code change:
 - [ ] Database migrations are considered if schema changes are made.
 - [ ] Missing, expired, or archived photos do not delete sale records.
 - [ ] OCR-prefilled values remain reviewable and editable.
+- [ ] Relevant README and agent-guide documentation is current.
 - [ ] `flutter analyze` passes.
 - [ ] `flutter test` passes.
 - [ ] `flutter build apk --debug` succeeds when Android code or dependencies changed.
+- [ ] Completed changes are committed and pushed unless the user requested otherwise.
