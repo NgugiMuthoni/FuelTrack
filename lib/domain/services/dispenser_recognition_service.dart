@@ -8,6 +8,7 @@ import 'dispenser_display_detector.dart';
 import 'dispenser_ocr_parser.dart';
 import 'dispenser_reading_validator.dart';
 
+/// Coordinates ML Kit recognition, crop preprocessing, parsing, and validation.
 class DispenserRecognitionService {
   DispenserRecognitionService({
     TextRecognizer? recognizer,
@@ -29,6 +30,7 @@ class DispenserRecognitionService {
   }) async {
     String? processedPath;
     try {
+      // Cache the full-screen result because manual-crop retries should reuse it.
       var originalText = _fullScreenCache[originalPath];
       if (originalText == null) {
         _fullScreenCache.clear();
@@ -48,6 +50,7 @@ class DispenserRecognitionService {
       DispenseOcrReading? specialized;
 
       if (crop != null) {
+        // Specialized recognition improves accuracy by processing only the display region.
         processedPath = await _preprocessor.createProcessedCopy(
           originalPath,
           normalizedCrop: crop,

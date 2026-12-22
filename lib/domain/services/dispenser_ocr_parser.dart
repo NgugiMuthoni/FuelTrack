@@ -3,6 +3,7 @@ import 'dart:ui' show Rect;
 
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
+/// OCR result plus confidence and field-assignment metadata.
 class DispenseOcrReading {
   const DispenseOcrReading({
     required this.litresMilli,
@@ -42,6 +43,7 @@ class PositionedOcrLine {
 }
 
 class DispenserOcrParser {
+  /// Parses a complete ML Kit result using labels first and row position as fallback.
   DispenseOcrReading parse(RecognizedText text) {
     final lines = text.blocks
         .expand((block) => block.lines)
@@ -88,6 +90,7 @@ class DispenserOcrParser {
     int? imageHeight,
     String method = 'position',
   }) {
+    // Dispenser rows are positional: upper line is cash, lower line is litres.
     final numericLines =
         lines.where((line) => RegExp(r'\d').hasMatch(line.text)).toList()
           ..sort((a, b) => a.bounds.center.dy.compareTo(b.bounds.center.dy));
@@ -305,6 +308,8 @@ class DispenserOcrParser {
   }
 
   double _parseNumber(String raw, {bool monetary = false}) {
+    // Mixed separators use the rightmost separator as decimal; a final 3-digit
+    // separator group is handled as thousands for monetary readings.
     final hasComma = raw.contains(',');
     final hasDot = raw.contains('.');
     if (hasComma && hasDot) {

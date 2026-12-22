@@ -7,6 +7,7 @@ import '../../../core/services/dispenser_image_preprocessor.dart';
 import '../../../domain/services/dispenser_ocr_parser.dart';
 import '../../../domain/services/dispenser_recognition_service.dart';
 
+/// Return value containing the original photo and any recognized readings.
 class CapturedDispense {
   const CapturedDispense({
     required this.originalPhotoPath,
@@ -84,6 +85,7 @@ class _CaptureDispenserScreenState extends State<CaptureDispenserScreen> {
   Future<void> _capture() async {
     final controller = _controller;
     if (controller == null || _busy) return;
+    // Capture first, then run local ML Kit recognition on the original photo.
     setState(() {
       _busy = true;
       _error = null;

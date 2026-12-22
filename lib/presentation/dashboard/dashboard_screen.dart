@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../fueltrack_provider.dart';
 
+/// Displays one day's totals and a fuel-category breakdown.
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
@@ -23,7 +24,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
     if (picked != null) {
       setState(() => _selectedDate = picked);
-      if (mounted) await context.read<FuelTrackProvider>().refresh(date: picked);
+      if (mounted) {
+        await context.read<FuelTrackProvider>().refresh(date: picked);
+      }
     }
   }
 
@@ -34,7 +37,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     final litres = sales.fold<int>(0, (sum, sale) => sum + sale.litresMilli);
     final amount = sales.fold<int>(0, (sum, sale) => sum + sale.amountCents);
-    final currency = NumberFormat.currency(locale: 'en_KE', symbol: 'KES ', decimalDigits: 2);
+    final currency = NumberFormat.currency(
+      locale: 'en_KE',
+      symbol: 'KES ',
+      decimalDigits: 2,
+    );
 
     final Map<String, _CategoryTotals> totals = {};
     for (final sale in sales) {
@@ -74,34 +81,67 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       padding: const EdgeInsets.all(16),
                       child: Row(
                         children: [
-                          Expanded(child: _Metric(label: 'Collected', value: currency.format(amount / 100))),
-                          Expanded(child: _Metric(label: 'Litres', value: (litres / 1000).toStringAsFixed(3))),
-                          Expanded(child: _Metric(label: 'Sales', value: '${sales.length}')),
+                          Expanded(
+                            child: _Metric(
+                              label: 'Collected',
+                              value: currency.format(amount / 100),
+                            ),
+                          ),
+                          Expanded(
+                            child: _Metric(
+                              label: 'Litres',
+                              value: (litres / 1000).toStringAsFixed(3),
+                            ),
+                          ),
+                          Expanded(
+                            child: _Metric(
+                              label: 'Sales',
+                              value: '${sales.length}',
+                            ),
+                          ),
                         ],
                       ),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text('By fuel category', style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    'By fuel category',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 8),
                   if (totals.isEmpty)
-                    const Card(child: ListTile(title: Text('No sales recorded for this date')))
+                    const Card(
+                      child: ListTile(
+                        title: Text('No sales recorded for this date'),
+                      ),
+                    )
                   else
                     ...totals.entries.map((entry) {
                       final value = entry.value;
                       return Card(
                         child: ListTile(
-                          leading: const CircleAvatar(child: Icon(Icons.local_gas_station)),
+                          leading: const CircleAvatar(
+                            child: Icon(Icons.local_gas_station),
+                          ),
                           title: Text(entry.key),
-                          subtitle: Text('${(value.litresMilli / 1000).toStringAsFixed(3)} litres • ${value.count} transactions'),
-                          trailing: Text(currency.format(value.amountCents / 100)),
+                          subtitle: Text(
+                            '${(value.litresMilli / 1000).toStringAsFixed(3)} litres • ${value.count} transactions',
+                          ),
+                          trailing: Text(
+                            currency.format(value.amountCents / 100),
+                          ),
                         ),
                       );
                     }),
                   if (provider.errorMessage != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
-                      child: Text(provider.errorMessage!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                      child: Text(
+                        provider.errorMessage!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -129,7 +169,11 @@ class _Metric extends StatelessWidget {
       children: [
         Text(label, style: Theme.of(context).textTheme.labelMedium),
         const SizedBox(height: 4),
-        Text(value, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        Text(
+          value,
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
       ],
     );
   }

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
+/// Stores local-only OCR correction records without paths or image data.
 class OcrFeedbackLog {
   Future<void> record({
     required DateTime capturedAt,

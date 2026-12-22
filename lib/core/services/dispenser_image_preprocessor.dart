@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:path_provider/path_provider.dart';
 
+/// Simple display-photo size for convenience.
 class ImagePixelSize {
   const ImagePixelSize(this.width, this.height);
 
@@ -29,6 +30,7 @@ class DispenserImagePreprocessor {
     String sourcePath, {
     required ui.Rect normalizedCrop,
   }) async {
+    // Crop, convert to grayscale, and enlarge the temporary image for OCR only.
     final bytes = await File(sourcePath).readAsBytes();
     final codec = await ui.instantiateImageCodec(bytes);
     ui.Image? decoded;

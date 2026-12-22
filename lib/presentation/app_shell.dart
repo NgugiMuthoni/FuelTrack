@@ -22,6 +22,7 @@ class _FuelTrackAppShellState extends State<FuelTrackAppShell>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Clean archived photos once the app shell is ready.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<FuelTrackProvider>().cleanupPhotos();
     });

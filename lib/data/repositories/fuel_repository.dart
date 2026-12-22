@@ -4,6 +4,7 @@ import '../database/app_database.dart';
 import '../models/fuel_sale.dart';
 import '../models/fuel_type.dart';
 
+/// Converts domain operations into SQLite queries and keeps database code out of widgets.
 class FuelRepository {
   Future<Database> get _database => AppDatabase.instance.database;
 
@@ -45,11 +46,15 @@ class FuelRepository {
 
   Future<void> deactivateFuelType(int id) async {
     final db = await _database;
+    // Categories with history are retained as inactive; unused categories are removed.
     await db.transaction((txn) async {
-      final salesCount = Sqflite.firstIntValue(await txn.rawQuery(
-            'SELECT COUNT(*) FROM fuel_sales WHERE fuel_type_id = ?',
-            [id],
-          )) ??
+      final salesCount =
+          Sqflite.firstIntValue(
+            await txn.rawQuery(
+              'SELECT COUNT(*) FROM fuel_sales WHERE fuel_type_id = ?',
+              [id],
+            ),
+          ) ??
           0;
       if (salesCount > 0) {
         await txn.update(

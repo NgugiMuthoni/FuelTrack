@@ -6,13 +6,16 @@ import 'package:provider/provider.dart';
 
 import '../fueltrack_provider.dart';
 
+/// Lists captured dispenser photos and marks missing or expired files unavailable.
 class PhotoArchiveScreen extends StatelessWidget {
   const PhotoArchiveScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<FuelTrackProvider>();
-    final withPhotos = provider.sales.where((sale) => sale.photoPath != null).toList();
+    final withPhotos = provider.sales
+        .where((sale) => sale.photoPath != null)
+        .toList();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Photo archive')),
@@ -25,13 +28,16 @@ class PhotoArchiveScreen extends StatelessWidget {
               itemBuilder: (context, index) {
                 final sale = withPhotos[index];
                 final captured = sale.photoCapturedAt ?? sale.createdAt;
-                final available = sale.photoAvailable &&
+                final available =
+                    sale.photoAvailable &&
                     sale.photoPath != null &&
                     File(sale.photoPath!).existsSync();
 
                 return ListTile(
                   leading: CircleAvatar(
-                    backgroundImage: available ? FileImage(File(sale.photoPath!)) : null,
+                    backgroundImage: available
+                        ? FileImage(File(sale.photoPath!))
+                        : null,
                     child: available ? null : const Icon(Icons.photo_outlined),
                   ),
                   title: Text(DateFormat('d MMM yyyy, HH:mm').format(captured)),
@@ -41,13 +47,16 @@ class PhotoArchiveScreen extends StatelessWidget {
                   trailing: Text(available ? 'Available' : 'Unavailable'),
                   onTap: available
                       ? () => showDialog<void>(
-                            context: context,
-                            builder: (_) => Dialog(
-                              child: InteractiveViewer(
-                                child: Image.file(File(sale.photoPath!), fit: BoxFit.contain),
+                          context: context,
+                          builder: (_) => Dialog(
+                            child: InteractiveViewer(
+                              child: Image.file(
+                                File(sale.photoPath!),
+                                fit: BoxFit.contain,
                               ),
                             ),
-                          )
+                          ),
+                        )
                       : null,
                 );
               },

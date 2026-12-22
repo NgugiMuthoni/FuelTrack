@@ -7,6 +7,7 @@ import 'core/services/photo_storage.dart';
 import 'presentation/app_shell.dart';
 import 'presentation/fueltrack_provider.dart';
 
+// WorkManager entry point. This runs outside the normal widget lifecycle.
 @pragma('vm:entry-point')
 void callbackDispatcher() {
   Workmanager().executeTask((taskName, inputData) async {
@@ -17,6 +18,7 @@ void callbackDispatcher() {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Clean once before the app opens, then register the daily background cleanup.
   await PhotoStorage().cleanupExpiredPhotos(retentionDays: 7);
   Workmanager().initialize(callbackDispatcher, isInDebugMode: false);
   Workmanager().registerPeriodicTask(

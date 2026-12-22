@@ -9,6 +9,7 @@ import '../../data/models/fuel_sale.dart';
 import '../fueltrack_provider.dart';
 import 'capture_dispenser_screen.dart';
 
+/// Handles manual sale entry, OCR capture, sale editing, and sale deletion.
 class RecordSaleScreen extends StatefulWidget {
   const RecordSaleScreen({super.key});
 

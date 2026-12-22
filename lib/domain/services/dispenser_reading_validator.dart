@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'dispenser_ocr_parser.dart';
 
+/// Applies application-level consistency checks to OCR readings.
 class DispenserReadingValidator {
   DispenseOcrReading assess(
     DispenseOcrReading reading, {

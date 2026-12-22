@@ -2,6 +2,7 @@ import 'dart:ui' show Rect;
 
 import 'dispenser_ocr_parser.dart';
 
+/// Estimated pixel bounds for the dispenser display found from OCR text boxes.
 class DetectedDisplayRegion {
   const DetectedDisplayRegion({
     required this.normalizedBounds,
@@ -13,6 +14,7 @@ class DetectedDisplayRegion {
 }
 
 class DispenserDisplayDetector {
+  /// Builds a padded normalized crop around vertically separated numeric lines.
   DetectedDisplayRegion? detect(
     List<PositionedOcrLine> lines, {
     required int imageWidth,

@@ -1,3 +1,4 @@
+/// A fuel category. isActive is false for categories retained only for old sales.
 class FuelType {
   const FuelType({
     required this.id,

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../fueltrack_provider.dart';
 
+/// Manages fuel categories and app-level settings shown to the operator.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -19,8 +20,14 @@ class SettingsScreen extends StatelessWidget {
           decoration: const InputDecoration(hintText: 'For example, Kerosene'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text), child: const Text('Add')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            child: const Text('Add'),
+          ),
         ],
       ),
     );
@@ -29,11 +36,13 @@ class SettingsScreen extends StatelessWidget {
     try {
       await context.read<FuelTrackProvider>().addFuelType(name);
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Fuel category added')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Fuel category added')));
       }
     } catch (error) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.toString())));
       }
     }
   }
@@ -47,35 +56,49 @@ class SettingsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('Fuel categories', style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            'Fuel categories',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 8),
-          ...provider.fuelTypes.map((type) => Card(
-                child: ListTile(
-                  leading: const Icon(Icons.local_gas_station),
-                  title: Text(type.name),
-                  trailing: IconButton(
-                    tooltip: 'Deactivate ${type.name}',
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () async {
-                      final confirmed = await showDialog<bool>(
-                            context: context,
-                            builder: (dialogContext) => AlertDialog(
-                              title: const Text('Deactivate category?'),
-                              content: Text(
-                                'Existing sales for ${type.name} will remain available.',
-                              ),
-                              actions: [
-                                TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-                                FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Deactivate')),
-                              ],
+          ...provider.fuelTypes.map(
+            (type) => Card(
+              child: ListTile(
+                leading: const Icon(Icons.local_gas_station),
+                title: Text(type.name),
+                trailing: IconButton(
+                  tooltip: 'Deactivate ${type.name}',
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () async {
+                    final confirmed =
+                        await showDialog<bool>(
+                          context: context,
+                          builder: (dialogContext) => AlertDialog(
+                            title: const Text('Deactivate category?'),
+                            content: Text(
+                              'Existing sales for ${type.name} will remain available.',
                             ),
-                          ) ??
-                          false;
-                      if (confirmed) await provider.deactivateFuelType(type.id);
-                    },
-                  ),
+                            actions: [
+                              TextButton(
+                                onPressed: () =>
+                                    Navigator.pop(dialogContext, false),
+                                child: const Text('Cancel'),
+                              ),
+                              FilledButton(
+                                onPressed: () =>
+                                    Navigator.pop(dialogContext, true),
+                                child: const Text('Deactivate'),
+                              ),
+                            ],
+                          ),
+                        ) ??
+                        false;
+                    if (confirmed) await provider.deactivateFuelType(type.id);
+                  },
                 ),
-              )),
+              ),
+            ),
+          ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: () => _addCategory(context),

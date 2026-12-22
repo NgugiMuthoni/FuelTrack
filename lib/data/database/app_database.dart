@@ -2,6 +2,7 @@ import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
+/// Owns the singleton SQLite connection and FuelTrack's versioned schema.
 class AppDatabase {
   AppDatabase._();
 
@@ -18,6 +19,7 @@ class AppDatabase {
     final directory = await getApplicationDocumentsDirectory();
     final databasePath = path.join(directory.path, 'fueltrack.db');
 
+    // Foreign keys preserve valid fuel-category relationships for every sale.
     return openDatabase(
       databasePath,
       version: 1,

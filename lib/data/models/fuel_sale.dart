@@ -1,3 +1,5 @@
+/// A recorded fuel transaction.
+/// Litres and currency stay in integer units: milli-litres and currency cents.
 class FuelSale {
   const FuelSale({
     required this.id,
